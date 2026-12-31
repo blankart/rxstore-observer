@@ -1,11 +1,11 @@
 ## Simple Counter Store Recipe 
-A simple counter store using RxStore Effect.
+A simple counter store.
 
 ```javascript
 import { createRxStore } from 'rxstore-observer'
 
 const counterState = {
-    count: 0
+    counter: 0
 }
 
 const reducer = ( state = counterState, action ) => {
@@ -24,22 +24,21 @@ const store = createRxStore( reducer )
 Dispatching an action:
 ```javascript
 store.dispatch( { type: "INCREMENT" } )
-console.log( store.getState() ) // { count: 1 }
+console.log( store.getState() ) // { counter: 1 }
 store.dispatch( { type: "INCREMENT" } )
-console.log( store.getState() ) // { count: 2 }
+console.log( store.getState() ) // { counter: 2 }
 store.dispatch( { type: "DECREMENT" } )
-console.log( store.getState() ) // { count: 1 }
+console.log( store.getState() ) // { counter: 1 }
 store.dispatch( { type: "INCREMENT" } )
-console.log( store.getState() ) // { count: 2 }
+console.log( store.getState() ) // { counter: 2 }
 store.dispatch( { type: "RESET" } )
-console.log( store.getState() ) // { count: 0 }
+console.log( store.getState() ) // { counter: 0 }
 ```
 
 ### Decorated Version
 ```typescript
 import { createRxStore, RxModel, ActionMethod, State } from 'rxstore-observer'
 
-@RxModel
 class SimpleCounter {
     @State counter = 0
 
@@ -64,14 +63,13 @@ const store = createRxStore( reducer )
 Dispatching an action:
 ```typescript
 store.dispatch( actions.increment() )
-console.log( store.getState() ) // { count: 1 }
+console.log( store.getState() ) // { counter: 1 }
 store.dispatch( actions.increment() )
-console.log( store.getState() ) // { count: 2 }
+console.log( store.getState() ) // { counter: 2 }
 store.dispatch( actions.decrement() )
-console.log( store.getState() ) // { count: 1 }
-store.dispatch( action.increment() )
-console.log( store.getState() ) // { count: 2 }
-store.dispatch( action.reset() )
-console.log( store.getState() ) // { count: 0 }
+console.log( store.getState() ) // { counter: 1 }
+store.dispatch( actions.increment() )
+console.log( store.getState() ) // { counter: 2 }
+store.dispatch( actions.reset() )
+console.log( store.getState() ) // { counter: 0 }
 ```
-

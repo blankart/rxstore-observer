@@ -21,6 +21,14 @@ const makeExternalPredicate = externalArr => {
     return id => pattern.test( id )
 }
 
+/**
+ * UMD files run from a script tag. Only RxJS is expected as a global;
+ * @abraham/reflection is bundled since it patches the \`Reflect\` object.
+ */
+const umdExternal = makeExternalPredicate( [ 'rxjs' ] )
+const umdGlobals = { rxjs: 'rxjs', 'rxjs/operators': 'rxjs.operators' }
+const umdResolveExtensions = [ ...extensions, '.js' ]
+
 export default [
     // CommonJS
     {
@@ -126,16 +134,14 @@ export default [
         output: {
             file: 'dist/rxstore-observer.js',
             format: 'umd',
-            name: 'Rxstore Observer',
+            name: 'RxStoreObserver',
+            globals: umdGlobals,
             indent: false,
         },
-        external: makeExternalPredicate( [
-            ...Object.keys( pkg.dependencies || {} ),
-            ...Object.keys( pkg.peerDependencies || {} ),
-        ] ),
+        external: umdExternal,
         plugins: [
             nodeResolve( {
-                extensions,
+                extensions: umdResolveExtensions,
             } ),
             typescript( { declaration: false } ),
             babel( {
@@ -162,16 +168,14 @@ export default [
         output: {
             file: 'dist/rxstore-observer.min.js',
             format: 'umd',
-            name: 'Rxstore Observer',
+            name: 'RxStoreObserver',
+            globals: umdGlobals,
             indent: false,
         },
-        external: makeExternalPredicate( [
-            ...Object.keys( pkg.dependencies || {} ),
-            ...Object.keys( pkg.peerDependencies || {} ),
-        ] ),
+        external: umdExternal,
         plugins: [
             nodeResolve( {
-                extensions,
+                extensions: umdResolveExtensions,
             } ),
             typescript( { 
                 declaration: false,
