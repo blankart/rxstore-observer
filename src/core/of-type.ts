@@ -14,7 +14,7 @@ import { AnyAction } from '../types'
  *  mapTo( 'PONG' )
  * )
  * 
- * store.addEffects( [ effect ] )
+ * const store = createRxStore( reducer, initialState, [ effect ] )
  * ```
  * 
  * @param {[ T, ...T[] ]} types 

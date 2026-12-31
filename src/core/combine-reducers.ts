@@ -40,6 +40,7 @@ const combineReducers = <
 
     return ( state: S | undefined = {} as S, action: T ): S => {
         const nextState: S = {} as S
+        let hasChanged = false
 
         for ( let i = 0; i < reducerKeys.length; i ++ ) {
             const key = reducerKeys[ i ]
@@ -47,9 +48,13 @@ const combineReducers = <
             const previousStateForKey = ( state as S )[ key ]
             const nextStateForKey: S[ keyof S ] = reducer( previousStateForKey, action )
             nextState[ key ] = nextStateForKey 
+            hasChanged = hasChanged || ! Object.is( previousStateForKey, nextStateForKey )
         }
 
-        return nextState
+        const hasSameKeys = Object.keys( state as S ).length === reducerKeys.length &&
+            reducerKeys.every( key => Object.prototype.hasOwnProperty.call( state, key ) )
+
+        return ! hasChanged && hasSameKeys ? state as S : nextState
     }
 }
 

@@ -1,21 +1,20 @@
 ## Firebase Login Recipe
 
-This recipe can be used for handling login sessions using firebase and RxStore Observer.
+This recipe can be used for handling login sessions using firebase and RxStore Observer. It assumes that you already have your own `constants`, `actions`, `resolvers` (the firebase calls, returning promises) and `reducer` files.
 
 
-`loginEffects.js`
+`userEffects.js`
 
-### Undecorated version:
 ```javascript
 import { ofType } from 'rxstore-observer'
-import { from } from 'rxjs'
-import { map, mapTo, megeMap, tap, filter, catchError } from 'rxjs/operators'
+import { from, of } from 'rxjs'
+import { mapTo, mergeMap, catchError } from 'rxjs/operators'
 import * as Constants from './constants'
 import { setError, setUser, setLoading } from './actions'
 import { loginUser as loginUserResolver, signoutUser as signoutUserResolver } from './resolvers'
 import { push } from 'rxstore-react-router'
 
-export const loginUserEffect = ( action$, store$ ) => action$.pipe(
+export const loginUserEffect = action$ => action$.pipe(
     ofType( Constants.LOGIN_USER ),
     mergeMap( action => from( 
         loginUserResolver( 
@@ -31,24 +30,28 @@ export const loginUserEffect = ( action$, store$ ) => action$.pipe(
         catchError( error => of(
             setLoading( false ),
             setUser( undefined ),
-            setError( userr ),
+            setError( error ),
         ) )
     ) ),
 )
 
-export const loadingEffect = ( action$ ) => action$.pipe(
+export const loadingEffect = action$ => action$.pipe(
     ofType( Constants.LOGIN_USER, Constants.SIGNOUT_USER ),
-    mapTo( () => setLoading( true ) )
+    mapTo( setLoading( true ) )
 )
 
-export const signoutUserEffect = ( action$, store$ ) => action$.pipe(
+export const signoutUserEffect = action$ => action$.pipe(
     ofType( Constants.SIGNOUT_USER ),
     mergeMap( () => from( signoutUserResolver() ).pipe(
         mergeMap( () => of(
             setLoading( false ),
             setUser( undefined ),
             push( '/login' )
-        ))
+        )),
+        catchError( error => of(
+            setLoading( false ),
+            setError( error ),
+        ) )
     ) )
 )
 ```
@@ -60,6 +63,12 @@ import { createRxStore, combineReducers } from 'rxstore-observer'
 import { routerReducer } from 'rxstore-react-router'
 import userReducer from './reducer'
 
-const store = createRxStore( combineReducers( { user: userReducer, router: routerReducer } ) )
-store.addEffects( [ loginUserEffect, signoutUserEffect, loadingEffect ] )
+// `loadingEffect` comes first, so that loading is turned on before the other effects respond.
+const store = createRxStore(
+    combineReducers( { user: userReducer, router: routerReducer } ),
+    undefined,
+    [ loadingEffect, loginUserEffect, signoutUserEffect ]
+)
+
+export default store
 ```
